@@ -1,0 +1,164 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}My Profile | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Profile Visual Card (Left) -->
+    <div class="col-lg-4">
+        <div class="card card-premium border-0 h-100 text-center py-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-center mb-3">
+                    <div class="avatar-circle avatar-large bg-{{ user.profile.avatar_color }}">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-1">{{ user.first_name }} {{ user.last_name }}</h3>
+                <p class="text-secondary mb-3">@{{ user.username }}</p>
+                
+                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-3 py-1 mb-4">
+                    Member since {{ user.date_joined|date:"M Y" }}
+                </span>
+
+                {% if user.profile.bio %}
+                    <div class="p-3 bg-light rounded-3 text-start mb-4">
+                        <span class="d-block small text-secondary fw-semibold mb-1">About Me</span>
+                        <p class="text-dark small mb-0">{{ user.profile.bio }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="border-top pt-3 text-start">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary small">Email:</span>
+                        <span class="text-dark small fw-semibold">{{ user.email }}</span>
+                    </div>
+                    <div class="mt-3 border-top pt-3 text-start">
+                        <span class="d-block small text-secondary fw-semibold mb-2">REST API Access Token</span>
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="password" id="apiTokenInput" class="form-control font-monospace text-secondary small bg-light" value="{{ api_token }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" id="toggleApiToken" title="Toggle visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-primary" type="button" id="copyApiToken" title="Copy to clipboard">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Use this token to authenticate your REST API calls. Keep it secure.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Form (Right) -->
+    <div class="col-lg-8">
+        <div class="card card-premium border-0 h-100">
+            <div class="card-body p-5">
+                <h2 class="fw-bold mb-4 text-dark">Edit Profile</h2>
+                <hr class="text-muted opacity-25 mb-4">
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Errors -->
+                    {% if u_form.errors or p_form.errors %}
+                        <div class="alert alert-danger border-0 rounded-3 mb-4">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-exclamation-octagon-fill me-2 fs-5"></i>
+                                <div>Please resolve the errors below before saving.</div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <h5 class="fw-bold text-secondary mb-3">Personal Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="{{ u_form.first_name.id_for_label }}" class="form-label fw-semibold text-secondary">First Name</label>
+                            {{ u_form.first_name }}
+                            {% if u_form.first_name.errors %}
+                                <div class="text-danger small mt-1">{{ u_form.first_name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ u_form.last_name.id_for_label }}" class="form-label fw-semibold text-secondary">Last Name</label>
+                            {{ u_form.last_name }}
+                            {% if u_form.last_name.errors %}
+                                <div class="text-danger small mt-1">{{ u_form.last_name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ u_form.email.id_for_label }}" class="form-label fw-semibold text-secondary">Email Address</label>
+                        {{ u_form.email }}
+                        {% if u_form.email.errors %}
+                            <div class="text-danger small mt-1">{{ u_form.email.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-bold text-secondary mb-3 mt-5">Profile Customization</h5>
+                    
+                    <div class="mb-4">
+                        <label for="{{ p_form.bio.id_for_label }}" class="form-label fw-semibold text-secondary">Biography</label>
+                        {{ p_form.bio }}
+                        {% if p_form.bio.errors %}
+                            <div class="text-danger small mt-1">{{ p_form.bio.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ p_form.avatar_color.id_for_label }}" class="form-label fw-semibold text-secondary">Profile Color Theme</label>
+                        {{ p_form.avatar_color }}
+                        {% if p_form.avatar_color.errors %}
+                            <div class="text-danger small mt-1">{{ p_form.avatar_color.errors|join:", " }}</div>
+                        {% endif %}
+                        <div class="form-text small text-muted">This color will be used for your avatar across the dashboard.</div>
+                    </div>
+
+                    <hr class="text-muted opacity-25 mb-4">
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-premium px-5">Save Changes</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const tokenInput = document.getElementById("apiTokenInput");
+        const toggleBtn = document.getElementById("toggleApiToken");
+        const copyBtn = document.getElementById("copyApiToken");
+
+        toggleBtn.addEventListener("click", function() {
+            const isPassword = tokenInput.getAttribute("type") === "password";
+            tokenInput.setAttribute("type", isPassword ? "text" : "password");
+            
+            const icon = toggleBtn.querySelector("i");
+            icon.classList.toggle("bi-eye");
+            icon.classList.toggle("bi-eye-slash");
+        });
+
+        copyBtn.addEventListener("click", function() {
+            tokenInput.select();
+            tokenInput.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(tokenInput.value).then(function() {
+                const icon = copyBtn.querySelector("i");
+                icon.classList.replace("bi-clipboard", "bi-check2");
+                icon.classList.add("text-success");
+                setTimeout(function() {
+                    icon.classList.replace("bi-check2", "bi-clipboard");
+                    icon.classList.remove("text-success");
+                }, 2000);
+            }).catch(err => {
+                console.error("Failed to copy: ", err);
+            });
+        });
+    });
+</script>
+{% endblock %}

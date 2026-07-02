@@ -1,0 +1,119 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ title }} | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% if task %}{% url 'task_detail' task.pk %}{% else %}{% url 'task_list' %}{% endif %}" class="text-decoration-none text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Cancel
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-premium border-0 shadow">
+            <div class="card-body p-5">
+                <h2 class="fw-bold mb-4 text-dark">{{ title }}</h2>
+                <hr class="text-muted opacity-25 mb-4">
+
+                <form method="POST" class="task-form-validate" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Form Level Errors -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger border-0 rounded-3 mb-4">
+                            {% for error in form.non_field_errors %}
+                                <div class="d-flex align-items-center">
+                                    <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                                    <div>{{ error }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Title field -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold text-secondary">Title <span class="text-danger">*</span></label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.title.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description field -->
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold text-secondary">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.description.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Status field -->
+                        <div class="col-md-6">
+                            <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold text-secondary">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.status.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Priority field -->
+                        <div class="col-md-6">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label fw-semibold text-secondary">Priority</label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.priority.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Due Date field -->
+                    <div class="mb-4">
+                        <label for="{{ form.due_date.id_for_label }}" class="form-label fw-semibold text-secondary">Due Date</label>
+                        {{ form.due_date }}
+                        {% if form.due_date.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.due_date.errors|join:", " }}</div>
+                        {% endif %}
+                        <div class="form-text small text-muted">Tasks with past due dates will be automatically marked as overdue.</div>
+                    </div>
+
+                    <!-- Tags Checklist -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-secondary d-block">Tags</label>
+                        {% if form.fields.tags.queryset %}
+                            <div class="d-flex flex-wrap gap-3 bg-light p-3 rounded-3 border">
+                                {% for pk, choice in form.fields.tags.choices %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="tags" value="{{ pk }}" id="tag_{{ pk }}" {% if pk in form.tags.value or pk|stringformat:"s" in form.tags.value %}checked{% endif %}>
+                                        <label class="form-check-label text-dark" for="tag_{{ pk }}">
+                                            {{ choice }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="bg-light p-3 rounded-3 text-center border">
+                                <span class="text-muted small">No tags created yet. <a href="{% url 'tag_list' %}" target="_blank" class="text-decoration-none">Manage tags <i class="bi bi-box-arrow-up-right small"></i></a></span>
+                            </div>
+                        {% endif %}
+                        {% if form.tags.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.tags.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <hr class="text-muted opacity-25 mb-4">
+
+                    <!-- Actions Buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% if task %}{% url 'task_detail' task.pk %}{% else %}{% url 'task_list' %}{% endif %}" class="btn btn-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-premium px-5">Save Task</button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

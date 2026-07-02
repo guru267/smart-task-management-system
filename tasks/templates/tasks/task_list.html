@@ -1,0 +1,207 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}My Tasks | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-md-6">
+        <h1 class="h2 fw-bold text-dark mb-1">My Tasks</h1>
+        <p class="text-secondary mb-0">Manage, sort, and organize your work efficiently.</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'task_create' %}" class="btn btn-premium px-4 shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i>Create New Task
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filters Container -->
+<div class="card card-premium border-0 mb-4">
+    <div class="card-body p-4">
+        <form method="GET" action="{% url 'task_list' %}" class="row g-3 align-items-end">
+            <!-- Search field -->
+            <div class="col-lg-4 col-md-6">
+                <label for="q" class="form-label small fw-semibold text-secondary">Search Tasks</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="q" id="q" class="form-control border-start-0 ps-0" placeholder="Search by title or content..." value="{{ search_query }}">
+                </div>
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-lg-2 col-md-3">
+                <label for="status" class="form-label small fw-semibold text-secondary">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="IN_PROGRESS" {% if status_filter == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+
+            <!-- Priority Filter -->
+            <div class="col-lg-2 col-md-3">
+                <label for="priority" class="form-label small fw-semibold text-secondary">Priority</label>
+                <select name="priority" id="priority" class="form-select">
+                    <option value="">All Priorities</option>
+                    <option value="HIGH" {% if priority_filter == 'HIGH' %}selected{% endif %}>High</option>
+                    <option value="MEDIUM" {% if priority_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                    <option value="LOW" {% if priority_filter == 'LOW' %}selected{% endif %}>Low</option>
+                </select>
+            </div>
+
+            <!-- Tag Filter -->
+            <div class="col-lg-2 col-md-6">
+                <label for="tag" class="form-label small fw-semibold text-secondary">Tag</label>
+                <select name="tag" id="tag" class="form-select">
+                    <option value="">All Tags</option>
+                    {% for tag in user_tags %}
+                        <option value="{{ tag.id }}" {% if tag_filter == tag.id|stringformat:"s" %}selected{% endif %}>{{ tag.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Sorting Select -->
+            <div class="col-lg-2 col-md-6">
+                <label for="sort" class="form-label small fw-semibold text-secondary">Sort By</label>
+                <select name="sort" id="sort" class="form-select">
+                    <option value="due_date_asc" {% if sort_by == 'due_date_asc' or sort_by == 'due_date' %}selected{% endif %}>Due Date (Soonest)</option>
+                    <option value="due_date_desc" {% if sort_by == 'due_date_desc' %}selected{% endif %}>Due Date (Latest)</option>
+                    <option value="priority_high" {% if sort_by == 'priority_high' %}selected{% endif %}>Priority: High to Low</option>
+                    <option value="priority_low" {% if sort_by == 'priority_low' %}selected{% endif %}>Priority: Low to High</option>
+                    <option value="created_desc" {% if sort_by == 'created_desc' %}selected{% endif %}>Newest Created</option>
+                </select>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-12 d-flex justify-content-end gap-2 mt-3">
+                <a href="{% url 'task_list' %}" class="btn btn-light px-3">Clear Filters</a>
+                <button type="submit" class="btn btn-premium px-4"><i class="bi bi-funnel me-1"></i>Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Task List Table -->
+<div class="card card-premium border-0">
+    <div class="card-body p-4">
+        {% if page_obj %}
+            <div class="table-responsive">
+                <table class="table table-hover table-premium align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width: 40%;">Task details</th>
+                            <th scope="col">Tags</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Priority</th>
+                            <th scope="col">Due Date</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in page_obj %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'task_detail' task.pk %}" class="text-decoration-none text-dark fw-bold d-block mb-1">
+                                        {{ task.title }}
+                                    </a>
+                                    <span class="text-secondary small">{{ task.description|truncatechars:100 }}</span>
+                                </td>
+                                <td>
+                                    {% if task.tags.all %}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for tag in task.tags.all %}
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                                                    {{ tag.name }}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge-status {{ task.status|lower }}">{{ task.get_status_display }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge-priority {{ task.priority|lower }}">{{ task.get_priority_display }}</span>
+                                </td>
+                                <td>
+                                    {% if task.due_date %}
+                                        <span class="{% if task.due_date < today and task.status != 'COMPLETED' %}text-danger fw-bold{% endif %}">
+                                            {{ task.due_date|date:"M d, Y" }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">No date</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'task_detail' task.pk %}" class="btn btn-sm btn-light" title="View details">
+                                            <i class="bi bi-eye text-primary"></i>
+                                        </a>
+                                        <a href="{% url 'task_update' task.pk %}" class="btn btn-sm btn-light" title="Edit task">
+                                            <i class="bi bi-pencil text-secondary"></i>
+                                        </a>
+                                        <form method="POST" action="{% url 'task_delete' task.pk %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-light btn-confirm-delete" data-task-title="{{ task.title }}" title="Delete task">
+                                                <i class="bi bi-trash text-danger"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Controls -->
+            {% if page_obj.has_other_pages %}
+                <nav class="mt-4 d-flex justify-content-center">
+                    <ul class="pagination pagination-sm shadow-sm mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}{% if tag_filter %}&tag={{ tag_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active" aria-current="page"><span class="page-link bg-primary border-primary">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}{% if tag_filter %}&tag={{ tag_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if priority_filter %}&priority={{ priority_filter }}{% endif %}{% if tag_filter %}&tag={{ tag_filter }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="text-center py-5">
+                <div class="text-muted mb-3"><i class="bi bi-search display-3"></i></div>
+                <h5 class="text-secondary fw-semibold">No tasks match your criteria</h5>
+                <p class="text-muted small">Try adjusting your filters or search keywords, or create a brand new task.</p>
+                <a href="{% url 'task_create' %}" class="btn btn-premium px-4 mt-2">Create Task</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

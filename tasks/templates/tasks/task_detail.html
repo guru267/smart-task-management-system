@@ -1,0 +1,106 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}{{ task.title }} | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'task_list' %}" class="text-decoration-none text-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Back to Tasks
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-premium border-0 overflow-hidden">
+            <div class="card-body p-5">
+                <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                    <h1 class="h2 fw-bold text-dark mb-2 mb-sm-0">{{ task.title }}</h1>
+                    <div class="d-flex gap-2">
+                        <span class="badge-status {{ task.status|lower }}">{{ task.get_status_display }}</span>
+                        <span class="badge-priority {{ task.priority|lower }}">{{ task.get_priority_display }}</span>
+                    </div>
+                </div>
+
+                <hr class="text-muted opacity-25 mb-4">
+
+                <!-- Description -->
+                <div class="mb-5">
+                    <h5 class="fw-semibold text-secondary mb-3">Description</h5>
+                    {% if task.description %}
+                        <p class="text-dark fs-5 leading-relaxed" style="white-space: pre-wrap;">{{ task.description }}</p>
+                    {% else %}
+                        <p class="text-muted italic">No description provided for this task.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Tags -->
+                <div class="mb-5">
+                    <h5 class="fw-semibold text-secondary mb-3">Tags</h5>
+                    {% if task.tags.all %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for tag in task.tags.all %}
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="bi bi-tag me-1"></i>{{ tag.name }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small">No tags associated with this task.</p>
+                    {% endif %}
+                </div>
+
+                <hr class="text-muted opacity-25 mb-4">
+
+                <!-- Metadata (Dates) -->
+                <div class="row g-3 mb-5">
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="d-block small text-secondary fw-semibold mb-1">Due Date</span>
+                            {% if task.due_date %}
+                                <span class="fw-bold fs-6 {% if task.due_date < today and task.status != 'COMPLETED' %}text-danger{% else %}text-dark{% endif %}">
+                                    <i class="bi bi-calendar-event me-2"></i>{{ task.due_date|date:"M d, Y" }}
+                                    {% if task.due_date < today and task.status != 'COMPLETED' %}
+                                        <span class="badge bg-danger rounded-pill ms-1 text-white" style="font-size: 0.6rem;">OVERDUE</span>
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="text-muted small">No Date Set</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="d-block small text-secondary fw-semibold mb-1">Created At</span>
+                            <span class="fw-bold fs-6 text-dark">
+                                <i class="bi bi-plus-circle me-2"></i>{{ task.created_at|date:"M d, Y H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="d-block small text-secondary fw-semibold mb-1">Last Updated</span>
+                            <span class="fw-bold fs-6 text-dark">
+                                <i class="bi bi-pencil-square me-2"></i>{{ task.updated_at|date:"M d, Y H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Buttons -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <form method="POST" action="{% url 'task_delete' task.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-confirm-delete" data-task-title="{{ task.title }}">
+                            <i class="bi bi-trash me-2"></i>Delete Task
+                        </button>
+                    </form>
+                    <a href="{% url 'task_update' task.pk %}" class="btn btn-premium px-4">
+                        <i class="bi bi-pencil me-2"></i>Edit Task
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

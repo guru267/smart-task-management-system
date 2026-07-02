@@ -1,0 +1,351 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}API Documentation | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-md-8">
+        <h1 class="h2 fw-bold text-dark mb-1">REST API Reference</h1>
+        <p class="text-secondary mb-0">Build custom integrations with the Smart Task Management System.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'profile' %}" class="btn btn-premium px-4 shadow-sm">
+            <i class="bi bi-key me-2"></i>Get Your API Token
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Navigation sidebar (Left) -->
+    <div class="col-lg-3">
+        <div class="card card-premium border-0 sticky-top" style="top: 100px; z-index: 10;">
+            <div class="card-body p-4">
+                <h6 class="fw-bold text-uppercase text-secondary tracking-wider small mb-3">API Overview</h6>
+                <div class="list-group list-group-flush gap-2">
+                    <a href="#authentication" class="list-group-item list-group-item-action border-0 rounded-2 py-2 small fw-medium">
+                        <i class="bi bi-shield-lock me-2 text-primary"></i> Authentication
+                    </a>
+                    <a href="#tasks" class="list-group-item list-group-item-action border-0 rounded-2 py-2 small fw-medium">
+                        <i class="bi bi-check2-square me-2 text-primary"></i> Task Endpoints
+                    </a>
+                    <a href="#tags" class="list-group-item list-group-item-action border-0 rounded-2 py-2 small fw-medium">
+                        <i class="bi bi-tag me-2 text-primary"></i> Tag Endpoints
+                    </a>
+                    <a href="#errors" class="list-group-item list-group-item-action border-0 rounded-2 py-2 small fw-medium">
+                        <i class="bi bi-bug me-2 text-primary"></i> Status & Errors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Docs Content (Right) -->
+    <div class="col-lg-9">
+        <!-- Authentication Card -->
+        <div class="card card-premium border-0 mb-5" id="authentication">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-shield-lock-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Authentication</h3>
+                        <p class="text-secondary mb-0">Learn how to authenticate requests to the REST APIs.</p>
+                    </div>
+                </div>
+                
+                <p>The Smart Task Management system APIs protect resources using token-based authentication. Every API request (except obtaining a token) must include the auth header:</p>
+                
+                <pre class="bg-dark text-light p-3 rounded-3 mb-4"><code>Authorization: Token &lt;your_api_token&gt;</code></pre>
+                
+                <h5 class="fw-bold text-dark mb-3">Obtaining an API Token</h5>
+                <p>You can retrieve your token by logging in on the web platform and visiting your <strong>Profile</strong>. Alternatively, you can obtain a token programmatically by making a POST request with your account credentials:</p>
+                
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered table-sm align-middle small">
+                        <thead>
+                            <tr class="table-light">
+                                <th style="width: 20%;">Method & Route</th>
+                                <th style="width: 30%;">Headers</th>
+                                <th style="width: 50%;">Request Body (JSON)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-success">POST</span> <code>/api/token/</code></td>
+                                <td><code>Content-Type: application/json</code></td>
+                                <td>
+                                    <pre class="mb-0 bg-light p-2 rounded"><code>{
+  "username": "your_username",
+  "password": "your_password"
+}</code></pre>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="fw-bold text-secondary mb-2">Example response (200 OK)</h6>
+                <pre class="bg-dark text-info p-3 rounded-3 mb-4"><code>{
+  "token": "d80b7e411b988f57c5a089d0b8f047ff664c12bb"
+}</code></pre>
+
+                <h6 class="fw-bold text-secondary mb-2">Example cURL Request</h6>
+                <pre class="bg-dark text-white-50 p-3 rounded-3"><code>curl -X POST http://127.0.0.1:8000/api/token/ \
+  -H "Content-Type: application/json" \
+  -d '{"username": "johndoe", "password": "securepassword"}'</code></pre>
+            </div>
+        </div>
+
+        <!-- Task Endpoints Card -->
+        <div class="card card-premium border-0 mb-5" id="tasks">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-card-checklist fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Tasks API</h3>
+                        <p class="text-secondary mb-0">Manage tasks under your account.</p>
+                    </div>
+                </div>
+
+                <!-- GET List Tasks -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-primary me-2">GET</span>
+                        <code class="fs-5 text-dark">/api/tasks/</code>
+                    </div>
+                    <p>Retrieve a paginated list of tasks belonging to the authenticated user. You can filter, search, and sort the results.</p>
+                    
+                    <h6 class="fw-bold text-secondary mb-2">Query Parameters</h6>
+                    <ul class="small text-secondary mb-3">
+                        <li><code>status</code> (Filter): <code>PENDING</code>, <code>IN_PROGRESS</code>, <code>COMPLETED</code></li>
+                        <li><code>priority</code> (Filter): <code>LOW</code>, <code>MEDIUM</code>, <code>HIGH</code></li>
+                        <li><code>tags</code> (Filter): Filter by numerical Tag ID</li>
+                        <li><code>search</code> (Search): Match query string in title or description</li>
+                        <li><code>ordering</code> (Sort): <code>due_date</code>, <code>-due_date</code>, <code>created_at</code>, <code>-created_at</code></li>
+                    </ul>
+
+                    <h6 class="fw-bold text-secondary mb-2">Example Response (200 OK)</h6>
+                    <pre class="bg-dark text-info p-3 rounded-3"><code>{
+  "count": 12,
+  "next": "http://127.0.0.1:8000/api/tasks/?page=2",
+  "previous": null,
+  "results": [
+    {
+      "id": 5,
+      "title": "Review marketing materials",
+      "description": "Verify formatting and branding compliance.",
+      "status": "IN_PROGRESS",
+      "priority": "HIGH",
+      "due_date": "2026-07-15",
+      "tags": [2, 4],
+      "tags_details": [
+        {"id": 2, "name": "Work", "user": "johndoe"},
+        {"id": 4, "name": "Branding", "user": "johndoe"}
+      ],
+      "user": "johndoe",
+      "created_at": "2026-07-02T10:15:30Z",
+      "updated_at": "2026-07-02T10:20:00Z"
+    }
+  ]
+}</code></pre>
+                </div>
+
+                <!-- POST Create Task -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-success me-2">POST</span>
+                        <code class="fs-5 text-dark">/api/tasks/</code>
+                    </div>
+                    <p>Create a new task. The authenticated user is automatically set as the owner.</p>
+                    
+                    <h6 class="fw-bold text-secondary mb-2">Request Body Structure</h6>
+                    <pre class="bg-dark text-light p-3 rounded-3 mb-3"><code>{
+  "title": "Task title (Required)",
+  "description": "Task description details (Optional)",
+  "status": "PENDING / IN_PROGRESS / COMPLETED (Optional, default PENDING)",
+  "priority": "LOW / MEDIUM / HIGH (Optional, default MEDIUM)",
+  "due_date": "YYYY-MM-DD (Optional, must be in the future)",
+  "tags": [1, 3] // Array of Tag IDs (Optional)
+}</code></pre>
+
+                    <h6 class="fw-bold text-secondary mb-2">Example Response (201 Created)</h6>
+                    <pre class="bg-dark text-info p-3 rounded-3"><code>{
+  "id": 6,
+  "title": "Launch new feature",
+  "description": "Deploy to production environment.",
+  "status": "PENDING",
+  "priority": "HIGH",
+  "due_date": "2026-07-10",
+  "tags": [1],
+  "tags_details": [{"id": 1, "name": "Launch", "user": "johndoe"}],
+  "user": "johndoe",
+  "created_at": "2026-07-02T10:24:00Z",
+  "updated_at": "2026-07-02T10:24:00Z"
+}</code></pre>
+                </div>
+
+                <!-- GET Task Detail -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-primary me-2">GET</span>
+                        <code class="fs-5 text-dark">/api/tasks/&lt;id&gt;/</code>
+                    </div>
+                    <p>Retrieve details of a specific task. Returns 404 if the task doesn't exist or is owned by another user.</p>
+                </div>
+
+                <!-- PUT / PATCH Update Task -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-warning text-dark me-2">PUT / PATCH</span>
+                        <code class="fs-5 text-dark">/api/tasks/&lt;id&gt;/</code>
+                    </div>
+                    <p>Update a task. <code>PUT</code> replaces the entire task, while <code>PATCH</code> performs partial updates (e.g., only updating the <code>status</code>).</p>
+                </div>
+
+                <!-- DELETE Task -->
+                <div>
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-danger me-2">DELETE</span>
+                        <code class="fs-5 text-dark">/api/tasks/&lt;id&gt;/</code>
+                    </div>
+                    <p>Delete a task. Returns 244 No Content on success.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag Endpoints Card -->
+        <div class="card card-premium border-0 mb-5" id="tags">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-tag-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">Tags API</h3>
+                        <p class="text-secondary mb-0">Manage custom labels for task categorizing.</p>
+                    </div>
+                </div>
+
+                <!-- GET tags -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-primary me-2">GET</span>
+                        <code class="fs-5 text-dark">/api/tags/</code>
+                    </div>
+                    <p>Get all tags associated with your user account. Supports a search query parameter <code>search=tagname</code>.</p>
+                    
+                    <h6 class="fw-bold text-secondary mb-2">Example Response (200 OK)</h6>
+                    <pre class="bg-dark text-info p-3 rounded-3"><code>{
+  "count": 3,
+  "next": null,
+  "previous": null,
+  "results": [
+    {"id": 1, "name": "Work", "user": "johndoe"},
+    {"id": 2, "name": "Personal", "user": "johndoe"},
+    {"id": 3, "name": "Urgent", "user": "johndoe"}
+  ]
+}</code></pre>
+                </div>
+
+                <!-- POST tags -->
+                <div class="border-bottom pb-4 mb-4">
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-success me-2">POST</span>
+                        <code class="fs-5 text-dark">/api/tags/</code>
+                    </div>
+                    <p>Create a new tag. Tag names must be unique per user.</p>
+                    <h6 class="fw-bold text-secondary mb-2">Request Body</h6>
+                    <pre class="bg-dark text-light p-3 rounded-3"><code>{
+  "name": "Personal"
+}</code></pre>
+                </div>
+
+                <!-- DELETE tag -->
+                <div>
+                    <div class="d-flex align-items-center flex-wrap mb-3">
+                        <span class="badge bg-danger me-2">DELETE</span>
+                        <code class="fs-5 text-dark">/api/tags/&lt;id&gt;/</code>
+                    </div>
+                    <p>Delete a tag. Tasks with this tag will retain all their properties but the tag relation will be removed.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Errors Card -->
+        <div class="card card-premium border-0" id="errors">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 me-3">
+                        <i class="bi bi-bug-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-1 text-dark">HTTP Status Codes</h3>
+                        <p class="text-secondary mb-0">Understanding responses and error payloads.</p>
+                    </div>
+                </div>
+
+                <p>The system uses standard HTTP response codes to indicate success or failure of a request.</p>
+
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle small">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%;">Code</th>
+                                <th style="width: 30%;">Status</th>
+                                <th style="width: 55%;">Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>200</code></td>
+                                <td><span class="text-success fw-bold">OK</span></td>
+                                <td>Request succeeded. Result details are returned in the response body.</td>
+                            </tr>
+                            <tr>
+                                <td><code>201</code></td>
+                                <td><span class="text-success fw-bold">Created</span></td>
+                                <td>Resource successfully created. Returned on POST requests.</td>
+                            </tr>
+                            <tr>
+                                <td><code>204</code></td>
+                                <td><span class="text-success fw-bold">No Content</span></td>
+                                <td>Request succeeded and resource was deleted. Body is empty.</td>
+                            </tr>
+                            <tr>
+                                <td><code>400</code></td>
+                                <td><span class="text-danger fw-bold">Bad Request</span></td>
+                                <td>Validation failed. Body details specify field errors (e.g. past due date).</td>
+                            </tr>
+                            <tr>
+                                <td><code>401</code></td>
+                                <td><span class="text-danger fw-bold">Unauthorized</span></td>
+                                <td>Authentication token is invalid, expired, or missing.</td>
+                            </tr>
+                            <tr>
+                                <td><code>403</code></td>
+                                <td><span class="text-danger fw-bold">Forbidden</span></td>
+                                <td>You do not have permission to access the resource.</td>
+                            </tr>
+                            <tr>
+                                <td><code>404</code></td>
+                                <td><span class="text-danger fw-bold">Not Found</span></td>
+                                <td>The resource does not exist or you do not have ownership privileges.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h5 class="fw-bold text-dark mt-4 mb-3">Validation Error Structure (400 Bad Request)</h5>
+                <pre class="bg-dark text-warning p-3 rounded-3"><code>{
+  "due_date": [
+    "The due date cannot be in the past."
+  ]
+}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

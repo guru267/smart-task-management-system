@@ -1,0 +1,5 @@
+django>=5.0,<6.0
+djangorestframework>=3.14,<3.16
+django-filter>=24.0,<25.0
+django-bootstrap5>=24.0
+python-dotenv>=1.0

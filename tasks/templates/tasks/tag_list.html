@@ -1,0 +1,75 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}Manage Tags | Smart Task Manager{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col">
+        <h1 class="h2 fw-bold text-dark mb-1">Manage Tags</h1>
+        <p class="text-secondary mb-0">Organize tasks into categories for better filtering.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Tag Creation Form (Left/Top) -->
+    <div class="col-lg-4">
+        <div class="card card-premium border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-dark mb-3">Create New Tag</h5>
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label small fw-semibold text-secondary">Tag Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small mt-1"><i class="bi bi-x-circle me-1"></i>{{ form.name.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-premium w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Add Tag
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tags List (Right/Bottom) -->
+    <div class="col-lg-8">
+        <div class="card card-premium border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-dark mb-4">Your Active Tags</h5>
+                {% if tags %}
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        {% for tag in tags %}
+                            <div class="col">
+                                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded-3 border">
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-tag-fill text-primary me-2"></i>
+                                        <div>
+                                            <span class="fw-bold text-dark">{{ tag.name }}</span>
+                                            <!-- Tasks count associated with this tag -->
+                                            <span class="d-block small text-secondary">{{ tag.tasks.count }} task{{ tag.tasks.count|pluralize }}</span>
+                                        </div>
+                                    </div>
+                                    <form method="POST" action="{% url 'tag_delete' tag.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-link text-danger p-0 border-0" onclick="return confirm('Are you sure you want to delete this tag? Tasks with this tag will not be deleted, but the tag will be removed from them.');">
+                                            <i class="bi bi-trash fs-5"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="text-muted mb-2"><i class="bi bi-tag display-4"></i></div>
+                        <h6 class="text-secondary fw-semibold">No tags created yet</h6>
+                        <p class="text-muted small mb-0">Use the form on the left to add your first category tag.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
